@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "source": "eBird CSV imports via Make",
-  "generatedAt": "2026-11-19T07:15:17.588Z",
+  "generatedAt": "2026-12-02T08:21:38.641Z",
   "privacy": "Nur Stadtpositionen; keine exakten Beobachtungsorte.",
   "observations": [
     {
@@ -291,6 +291,33 @@
       "city": "Brühl",
       "latitude": 50.8291313,
       "longitude": 6.9037057
+    },
+    {
+      "city": "Karlsruhe",
+      "date": "2026-12-01",
+      "latitude": 49.0068705,
+      "longitude": 8.4034195,
+      "commonName": "Blässhuhn",
+      "observerId": "Michael",
+      "scientificName": "Fulica atra"
+    },
+    {
+      "city": "Karlsruhe",
+      "date": "2026-12-01",
+      "latitude": 49.0068705,
+      "longitude": 8.4034195,
+      "commonName": "Elster",
+      "observerId": "Michael",
+      "scientificName": "Pica pica"
+    },
+    {
+      "city": "Karlsruhe",
+      "date": "2026-12-01",
+      "latitude": 49.0068705,
+      "longitude": 8.4034195,
+      "commonName": "Graugans",
+      "observerId": "Michael",
+      "scientificName": "Anser anser"
     }
   ]
 }
