@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zeitreise · Michael Büttner</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:4vh 5vw;max-width:1260px;background:#10131a;color:#fff4dc;font:16px Arial,sans-serif}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+small,footer,nav,button,b{font:bold 13px monospace;letter-spacing:1px;text-transform:uppercase}
+small,.accent{color:#ff774f}h1{font:italic 1000 clamp(44px,7vw,94px)/1 Arial;letter-spacing:-.075em;margin:20px 0 30px}
+i{display:inline-block;background:linear-gradient(90deg,#ff633c 30%,transparent 30% 35%,#ffa44c 35% 65%,transparent 65% 70%,#ffe297 70%);width:.85em;height:.7em;transform:skew(-20deg);margin-right:.16em}
+button{color:inherit;background:#222835;border:1px solid #394051;border-radius:6px;padding:13px;cursor:pointer;touch-action:manipulation}
+button:hover:enabled,button:focus-visible{border-color:#ff815e;color:white}button:disabled{opacity:.55;cursor:default}
+nav{position:relative;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#ff754b #222835;display:flex;gap:6px;margin-bottom:20px}nav button{flex:1 0 84px;background:none;border:0;border-bottom:3px solid #454959;border-radius:0;color:#cdd0dc}
+nav .current{color:#ff865d;border-color:currentColor;background:#271e20}
+main{display:grid;grid-template-columns: minmax(0,2.2fr) minmax(265px,1fr);gap:30px;align-items:center}
+.screen{position:relative;border:8px solid #303541;border-radius:18px;overflow:hidden;background:#050609}
+.screen:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 3px,#0003 3px 4px);pointer-events:none}
+canvas{display:block;width:100%;image-rendering:pixelated}
+h2{font-size:clamp(28px,3vw,44px);letter-spacing:-.05em;margin:14px 0}
+p{line-height:1.55;color:#d4d7de;margin:10px 0 16px}
+aside button{width:100%;margin-top:8px}#primary{background:#ff754b;color:#10131a;border:0;padding:17px}
+#keys{color:#a6aec2;font:14px/1.5 monospace;display:block;margin:16px 0}
+footer{margin-top:28px;border-top:1px solid #353945;padding:18px 0;color:#949db1;font-size:11px}
+#pad{display:none;gap:5px;margin-top:8px}#pad button{flex:1;touch-action:none;user-select:none;font-size:19px}
+@media(pointer:coarse),(max-width:800px){#pad{display:flex}}
+@media(max-width:800px){main{display:block}body{padding:14px}aside{margin-top:16px}nav button{padding:9px 0}h1{margin:14px 0}h2,p,#keys{margin:6px 0}small,button{font-size:11px}nav{margin-bottom:10px}}
+#pad button:nth-child(n+4){font-size:12px;letter-spacing:0;padding:10px 2px} #pad button{padding-inline:3px;min-width:0}
+nav button span{display:block;font-size:10px;margin-top:3px}
+#pad:has(button:nth-child(7)){grid-template-columns:repeat(4,1fr)}
+@media(pointer:coarse),(max-width:800px){#pad:has(button:nth-child(7)){display:grid}}
+#pad.orders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#pad.orders button{font:700 13px monospace;letter-spacing:0;padding:12px 2px;color:#7bf4db}
+#pad.orders button:nth-child(6){grid-column:span 2;color:#ffad83}
+@media(max-width:550px){#pad.orders:has(button){grid-template-columns:repeat(2,minmax(0,1fr))}#pad.orders button:nth-child(6){grid-column:auto}#pad.orders button:last-child{grid-column:span 2}}
+#pad.orders:has(button:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+#pad.orders button:nth-child(6):last-child{grid-column:auto;color:#7bf4db}
+@media(max-width:550px){#pad.orders:has(button:nth-child(6):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+.landscape canvas{image-rendering:auto}.landscape:after{display:none}
+#journey{display:flex;align-items:center;gap:12px;margin:0 0 12px;color:#cad0dd;font:700 13px monospace}
+progress{accent-color:#ff754b;flex:1;min-width:30px;height:9px}
+#record{color:#7bf4db}
+#tip{color:#ffce94;font-size:15px;line-height:1.45;margin:12px 0}
+#tip summary{cursor:pointer;font-weight:bold}
+#tip div{margin-top:6px}
+#keys{color:#c1c8da}
+canvas{touch-action:manipulation}
+button:focus-visible,summary:focus-visible{outline:2px solid #7bf4db;outline-offset:-3px}
+#pad button{min-height:46px;overflow-wrap:anywhere;letter-spacing:0}
+#pad button.active{background:#ff754b;color:#10131a}
+#pad:not(.orders):has(button:nth-child(6)) button{font-size:14px}
+@media(max-width:550px){
+ body{padding:10px}
+ .screen{border-width:4px;border-radius:10px}
+ #journey{font-size:11px;gap:7px}
+ nav button{min-height:48px}
+ #pad:not(.orders):has(button:nth-child(6)){flex-wrap:wrap}
+ #pad:not(.orders):has(button:nth-child(6):last-child){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #pad:not(.orders):has(button:nth-child(6)) button{flex:1 0 26%}
+ #pad:not(.orders):has(button:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #pad button:nth-child(n+4){font-size:13px}
+ #pad button:last-child{flex-grow:1.5}
+ #pad.orders button{font-size:12px}
+ #tip summary{padding:8px 0}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:600px){
+ body{padding:8px 12px}
+ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr);gap:14px;align-items:start}
+ aside{margin:0}h1{font-size:36px;margin:0 0 8px}header{float:right}
+ section{position:sticky;top:4px}
+ .screen{border-width:4px;max-width:calc(160svh - 120px);margin:auto}
+ #pad{display:flex}
+}
+@media(max-width:800px),(pointer:coarse){
+ aside{display:flex;flex-direction:column}
+ aside #meta,aside h2,aside #status{order:-2}
+ aside button{order:-1}
+ #primary{padding:14px}
+ #keys{margin-top:4px}
+ #pad:not(.orders):has(button:nth-child(7)) button:last-child{grid-column:span 2}
+}
+
+.screen .morph{position:absolute;inset:0;pointer-events:none;z-index:2}
+.timeline{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;align-items:center;margin-bottom:12px}
+.timeline>button{padding:0;height:54px;font:26px monospace}
+.timeline nav{margin:0;gap:0;scrollbar-width:none;scroll-snap-type:x proximity}
+.timeline nav button{flex:1 0 128px;padding:8px 0 9px;scroll-snap-align:center;border:0;position:relative;font-size:15px}
+.timeline nav button span{font-size:11px;text-transform:none;letter-spacing:0;white-space:nowrap;margin:5px 0}
+.timeline nav button:before{content:'';position:absolute;left:0;right:0;height:2px;top:16px;background:#394051;z-index:-1}
+.timeline nav button strong{background:#10131a;padding:0 7px}
+.timeline nav .current strong{background:#271e20}
+.timeline nav .current{box-shadow:inset 0 -3px #ff754b}
+.steps{display:flex;justify-content:center;gap:3px}
+.steps em{width:12px;height:4px;border-radius:1px;background:#424c62}
+.steps .passed{background:#7bf4db}
+#era{margin-top:16px;border-left:3px solid #ff754b;padding:2px 0 2px 16px;line-height:1.5;color:#d4d7de}
+#era h3{margin:0 0 5px;color:#ffaf82;font:700 16px monospace}
+@media(max-width:800px),(pointer:coarse){
+ main{display:grid;grid-template-columns:1fr;gap:12px}
+ section{display:contents}
+ #era{grid-row:4;margin:0;font-size:15px}
+ aside{grid-row:3;margin:0}
+ #pad{margin:0}
+}
+@media(max-width:550px){
+ .timeline{grid-template-columns:32px minmax(0,1fr) 32px;gap:2px;margin-bottom:8px}
+ .timeline nav button{flex-basis:104px}
+ .timeline nav button span{font-size:10px}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:600px),(pointer:coarse) and (min-width:801px){
+ main{grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr)}
+ section{display:block}
+ aside{grid-row:auto}
+ #pad{margin-top:8px}
+ #era{margin-top:12px}
+}
+html.embedded body{padding:16px 20px;max-width:none}
+.embedded h1,.embedded footer span:first-child{display:none}
+.embedded header{margin-bottom:10px}
+.embedded #sound{padding:9px 14px}
+.embedded footer{margin-top:16px;padding:12px 0 0;justify-content:flex-end}
+@media(max-width:600px){html.embedded body{padding:10px}.embedded #sound{min-height:42px}}
+.embedded .credits{display:none}footer{flex-wrap:wrap}.credits{color:inherit}</style>
+<script>if(parent!==window)document.documentElement.classList.add('embedded')</script>
+<header><small>Michael Büttner / Arcade</small><button id="sound">Ton aus</button></header>
+<h1><i></i>Zeitreise</h1>
+<div class="timeline"><button id="earlier" aria-label="Frühere Stationen anzeigen">‹</button><nav aria-label="Zeitleiste"></nav><button id="later" aria-label="Spätere Stationen anzeigen">›</button></div>
+<div id="journey"><span id="total"></span><progress aria-label="Geschaffte Spiele"></progress><span id="record"></span></div>
+<main><section><div class="screen"><canvas width="640" height="400" aria-label="Spielfeld"></canvas></div><div id="pad"></div><article id="era"><h3></h3><div></div></article></section>
+<aside aria-live="polite"><small id="meta"></small><h2></h2><b id="status"></b><p></p><span id="keys"></span><details id="tip"><summary>Spieltipp</summary><div></div></details>
+<button id="primary"></button><button id="second"></button><button id="third"></button></aside></main>
+<footer><span>1972 — Heute</span><a class="credits" href="../zeitreise.html#lizenzen" target="_blank" rel="noopener">Quellen und Lizenzen</a><span id="save"></span></footer>
+<script src="games.js"></script><script src="ring.js"></script><script src="korridor.js"></script><script src="morgenrot.js"></script><script src="bubbles.js"></script><script src="kulissen.js"></script><script src="arena.js"></script><script src="aussenposten.js"></script><script src="chess.js"></script><script src="schach.js"></script><script src="siedlung.js"></script><script src="fluchtfahrt.js"></script><script src="kueste.js"></script><script src="salzsee.js"></script><script src="wanderer.js"></script><script src="bauwelt.js"></script><script src="go.js"></script><script src="gleiter.js"></script><script src="aufwind.js"></script><script src="rueckkehr.js"></script><script src="epochen.js"></script><script src="reise.js"></script>
+<script>
+if(parent!==window){
+ const target=location.protocol==='file:'?'*':location.origin
+ const report=()=>parent.postMessage({zeitreiseHeight:Math.ceil(document.body.getBoundingClientRect().height)},target)
+ new ResizeObserver(report).observe(document.body)
+ report()
+ addEventListener('message',e=>{
+  if(e.source!==parent||e.origin!==(location.protocol==='file:'?'null':location.origin))return
+  const code=e.data?.zeitreiseKey
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter'].includes(code))
+   {document.body.dispatchEvent(new KeyboardEvent('keydown',{code,key:code==='Space'?' ':code,bubbles:true}));document.body.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))}
+ })
+}
+</script></html>

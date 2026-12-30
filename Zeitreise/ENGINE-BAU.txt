@@ -1,0 +1,101 @@
+Zeitreise · Schach und Go · Stand 30.12.2026
+
+1. Mitgelieferte Browserdateien prüfen oder erneut erzeugen
+
+Die folgenden Dateien in ein gemeinsames Verzeichnis laden und die
+Dateinamen beibehalten. Node.js und tar müssen im Suchpfad liegen.
+  engine-build.cjs
+  stockfish-10.0.2.tgz
+  go.tgz
+Für den Vergleich zusätzlich stockfish-local.js und go-engine.js ablegen.
+Im Verzeichnis mit diesen Dateien ausführen:
+  node engine-build.cjs
+Zum Erzeugen oder Überschreiben beider JS-Dateien:
+  node engine-build.cjs --write
+
+Der Vergleich mit beiden eingebauten Dateien ist bytegenau bestanden.
+Dieser Weg nutzt die bereits übersetzten JavaScript-Programme der
+Originalpakete. Er prüft keinen C- oder C++-Compiler.
+
+Stockfish.js 10.0.2 wird als Zeichenkette für einen Web Worker verpackt.
+Der GNU-Go-Port gnugo.js 1.0.0 erhält in der übersetzten Funktion Es
+die Unterstützung für moveTo(-1, 0). Das ist der menschliche Passzug.
+Der interne Zug 0 wird dabei mit Erfolgscode 0 zurückgegeben.
+
+2. Quellbau vorbereiten
+
+Die folgenden vier Dateien im selben Verzeichnis ablegen:
+  prepare-engines.cjs
+  stockfish-source.tgz
+  gnugo-3.8.tar.gz
+  go.tgz
+
+In einem beschreibbaren Arbeitsverzeichnis ohne Leerzeichen ausführen:
+  node /pfad/zu/prepare-engines.cjs
+
+Das Skript entpackt die lokalen Archive in einen neuen Ordner engine-src-*
+und gibt seinen genauen Pfad aus. In diesen Ordner wechseln. Dort liegen
+fish/ mit Stockfish, go/ mit GNU Go und port/ mit dem JavaScript-Port.
+Die Originalarchive bleiben unverändert.
+
+3. Aus dem Quellcode übersetzen
+
+Für beide Builds werden eine Unix-Umgebung, Bash, GNU Make und ein
+zum jeweiligen historischen Port passendes Emscripten benötigt.
+Der Quellbau ist hier nicht vollständig getestet. Die konkreten Versionen
+der ursprünglichen Compiler sind in den Archiven nicht festgeschrieben.
+Neuere SDKs können alte Compileroptionen ablehnen.
+
+Stockfish: bash fish-js.sh
+Der Stand e105072e84cf8ee5dd5219e2c5be29c3b8bf8a5a des Projekts
+niklasf/stockfish.js entspricht der npm-Version 10.0.2. Das Skript baut
+mit em++ nur das Ziel ARCH=js und stellt preamble.js voran. Ergebnis
+ist stockfish.js. Für dieses Ziel entfallen WASM-Build und UglifyJS.
+Das alte Dockerfile verweist auf eine historische SDK-Version und
+wurde nicht als funktionierende Installationsanleitung verifiziert.
+
+GNU Go: bash go-js.sh
+Zusätzlich sind ein nativer C-Compiler, emcc und emar erforderlich.
+Das Skript erzeugt zunächst mit configure und make die Musterdaten,
+dann die vier Emscripten-Archive und daraus gnugo.js. Die Vorbereitung
+korrigiert die Pfade der Upstream-Skripte, verwendet durchgängig emar
+und legt den Ausgabepfad explizit fest. In utils/gg_utils.c gibt
+gg_gettimeofday wie vom Port vorgesehen 0 zurück. In gnugowrapper.c
+erlaubt moveTo die Koordinate -1 zum Passen. Der JS-Patch aus Schritt 1
+darf auf diesen eigenen Build nicht ein zweites Mal angewendet werden.
+
+4. Eigene Ausgaben für lokale Tests verpacken
+
+Nach erfolgreichem Quellbau in dessen Ausgabeverzeichnis ausführen:
+  node -e "const f=require('fs'); f.writeFileSync('stockfish-local.js','const engineSource='+JSON.stringify(f.readFileSync('stockfish.js','utf8')))"
+  node -e "const f=require('fs'); f.writeFileSync('go-engine.js','window.goSource='+JSON.stringify(f.readFileSync('gnugo.js','utf8')))"
+Diese zwei Kurzbefehle erzeugen nur Testdateien ohne Lizenzvorspann.
+Bei Weitergabe die ursprünglichen Lizenz- und Urheberhinweise sowie
+datierte Änderungen beibehalten, wie in engine-build.cjs gezeigt.
+Die neuen Dateien zunächst in einer Testkopie der Zeitreise erproben.
+Bei einem anderen Compiler ist keine Bytegleichheit zu erwarten.
+
+Prüfstand: Die lokale Vorbereitung wurde ausgeführt, beide erzeugten
+Skripte bestanden bash -n. Die 68 GNU-Go-Objektdateien sind mit den
+Archivlisten abgeglichen. Für 20 zu erzeugende C-Dateien wurden Einträge
+in Makefile.in gefunden. Kompilieren und Linken bleiben ungetestet.
+Lizenztexte: stockfish-LICENSE.txt (GPLv3), go-wrapper-LICENSE.txt
+(MIT) und chess-LICENSE.txt (BSD).
+
+
+5. Herkunft und Anpassungen
+
+Stockfish.js 10.0.2 stammt aus dem npm-Register. Das Quellarchiv
+stockfish-source.tgz entspricht dem oben angegebenen Commit. Die Datei
+AUTHORS im Archiv nennt die Mitwirkenden. Für GNU Go 3.8 enthält README
+im GNU-Archiv die Hinweise zu einzelnen Dateien und Ausnahmen. Der
+Wrapper in gnugo.js 1.0.0 steht unter MIT, die enthaltene GNU-Go-Engine
+unter GPL. Die Hinweise im Vorspann beider Worker wurden am 30.12.2026
+ergänzt. Die Engine-Ausgaben sind keine unveränderten npm-Pakete.
+
+chess.js 1.4.0 ist die Regelbibliothek. Aus package/dist/esm/chess.js
+wurde der abschließende Modul-Export entfernt. Eine umschließende
+Funktion stellt Chess als ChessRules bereit. Die lokale Fassung enthält
+den vollständigen BSD-2-Clause-Lizenztext. Die drei npm-Archive wurden
+gegen die SHA-512-Angaben des Registers geprüft. SHA256SUMS.txt enthält
+die lokalen Prüfsummen aller fünf Archive.

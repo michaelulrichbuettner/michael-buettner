@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <script src="assets/js/theme.js?v=20261110"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Unterhaltung | Michael Büttner</title>
+    <meta name="description" content="20 Spiele von 1972 bis heute selbst ausprobieren. Eine interaktive Reise durch die Geschichte der Computerspiele von Michael Büttner.">
+    <link rel="canonical" href="https://michael-buettner.eu/zeitreise.html">
+    <link rel="stylesheet" href="assets/css/styles.css?v=20260911-local-fonts">
+    <script src="assets/js/main.js?v=20260908-images" defer></script>
+    <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+    <link rel="icon" type="image/png" href="favicon-96.png" sizes="96x96">
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/theme.css?v=20261110">
+    <style>
+      .arcade{width:min(1160px,calc(100% - 2rem));margin:clamp(1rem,3vw,2.4rem) auto 3rem}
+      .arcade h1{font-size:clamp(2rem,4.4vw,3.8rem);margin:.2em 0;line-height:1.12}
+      .arcade h2{margin:.65em 0 .1em;font-size:clamp(1.6rem,3vw,2.2rem)}
+      .arcade .eyebrow{margin:.3rem 0 .6rem}
+      .arcade .intro{margin:0 0 1.4rem;max-width:70ch}
+      .arcade iframe{display:block;width:100%;height:790px;background:#10131a;border:0;border-radius:14px}
+      .arcade details{border-top:1px solid var(--color-line);margin-top:1rem;padding:1rem 0}
+      .arcade summary{cursor:pointer;font-weight:700}
+      .arcade p{max-width:80ch}
+      .arcade .note{font-size:.94rem;color:var(--color-muted)}
+      @media(max-width:600px){.arcade{width:calc(100% - 1.25rem)}.arcade iframe{border-radius:8px}}
+    </style>
+</head>
+  <body>
+    <a class="skip-link" href="#main" title="Zum Hauptinhalt springen">Zum Inhalt springen</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="index.html" title="Zur Startseite von Michael Büttner"><img class="brand__mark" src="assets/img/michael-buettner-portrait-48.webp" srcset="assets/img/michael-buettner-portrait-48.webp 48w, assets/img/michael-buettner-portrait-96.webp 96w, assets/img/michael-buettner-portrait.webp 168w" sizes="42px" width="42" height="42" alt="Porträt von Michael Büttner" title="Michael Büttner"><span class="brand__text">Michael Büttner</span></a>
+        <nav class="nav" aria-label="Hauptnavigation">
+          <a href="experimente.html" title="Experimente und Showcases von Michael Büttner ansehen">Experimente</a>
+          <a aria-current="page" href="zeitreise.html" title="Unterhaltung">Unterhaltung</a>
+          <a href="erfahrung.html" title="Erfahrung von Michael Büttner ansehen">Erfahrung</a>
+          <a href="masterarbeit.html" title="Masterarbeit von Michael Büttner ansehen">Masterarbeit</a>
+          <a href="arbeitsproben.html" title="Arbeitsproben von Michael Büttner ansehen">Arbeitsproben</a>
+          <a href="blog.html" title="Einblicke von Michael Büttner lesen">Einblicke</a>
+        </nav>
+        <div class="theme-switch" role="group" aria-label="Darstellung" hidden>
+          <button type="button" data-set-theme="light" aria-pressed="true">Hell</button>
+          <button type="button" data-set-theme="dark" aria-pressed="false">Dunkel</button>
+        </div>
+      </div>
+    </header>
+    <main id="main" class="arcade">
+      <h1>Unterhaltung</h1>
+      <section aria-labelledby="zeitreise" id="spiele">
+      <h2 id="zeitreise">Zeitreise</h2>
+      <p class="eyebrow">1972 bis heute · 20 Spiele</p>
+      <p class="intro">Wie wurde aus zwei Strichen und einem Ball eine dreidimensionale Spielwelt? Wähle ein Jahr oder spiel dich von Anfang an durch die Geschichte der Computerspiele.</p>
+      <iframe id="spiel" src="Zeitreise/index.html" title="Zeitreise mit 20 spielbaren Stationen"></iframe>
+      <p class="note"><a href="Zeitreise/index.html">Spiel in eigener Ansicht öffnen</a> · Dein Fortschritt und deine Flugzeugausstattung bleiben in diesem Browser gespeichert, sofern er lokalen Speicher erlaubt.</p>
+      <details id="lizenzen" style="scroll-margin-top:10rem">
+        <summary>Über die Spiele, Quellen und Lizenzen</summary>
+        <p>Die Miniaturen greifen typische Spielideen ihrer Zeit auf. Die Jahreszahlen sind Orientierungspunkte. Den historischen Hintergrund liefern das <a href="https://www.computerhistory.org/timeline/graphics-games/">Computer History Museum</a> und das <a href="https://blog.nationalmuseum.ch/en/2020/01/the-history-of-video-games/">Schweizerische Nationalmuseum</a>.</p>
+        <p>Die Stationen 1996 und 2016 erinnern an <a href="https://www.ibm.com/history/deep-blue">Deep Blue</a> und <a href="https://deepmind.google/research/alphago/">AlphaGo</a>. Die folgenden Programme berechnen die Züge direkt in deinem Browser.</p>
+        <h3>Schach · Kobaltblau</h3>
+        <p>Die Regeln prüft chess.js 1.4.0, © 2025 Jeff Hlywa. Für die Zeitreise wurde das Modul als lokales Skript verpackt. <a href="Zeitreise/chess-LICENSE.txt">BSD-2-Clause</a> · <a href="Zeitreise/chess-1.4.0.tgz" download>Originalpaket mit Quellen</a> · <a href="Zeitreise/chess.js" download>Verwendete Fassung</a></p>
+        <p>Ab Stufe 3 spielt Stockfish 10 von Tord Romstad, Marco Costalba, Joona Kiiski, Gary Linscott und weiteren Mitwirkenden. Die Mehrvarianten-Unterstützung stammt von Daniel Dugovic und Mitwirkenden, der JavaScript-Port von Niklas Fiekas. <a href="Zeitreise/stockfish-source.tgz" download>Quellcode mit Autorenliste</a> · <a href="Zeitreise/stockfish-10.0.2.tgz" download>stockfish.js 10.0.2</a> · <a href="Zeitreise/stockfish-local.js" download>Worker-Datei</a> · <a href="Zeitreise/schach.js" download>Einbindung ins Spiel</a></p>
+        <h3>Go · Zug 37</h3>
+        <p>Auf Stufe 5 spielt GNU Go 3.8, © 1999–2009 Free Software Foundation. Der Port gnugo.js 1.0.0 von Seven Lju enthält einen Wrapper unter der <a href="Zeitreise/go-wrapper-LICENSE.txt">MIT-Lizenz</a> (© 2020 AILab). Für die Zeitreise wurde die Eingabe von Passzügen ergänzt. <a href="Zeitreise/gnugo-3.8.tar.gz" download>GNU-Go-Quellcode</a> · <a href="Zeitreise/go.tgz" download>Port mit C-Quelltext und Bauskripten</a> · <a href="Zeitreise/go-engine.js" download>Worker-Datei</a> · <a href="Zeitreise/go.js" download>Einbindung ins Spiel</a></p>
+        <h3>Weitergabe und Änderungen</h3>
+        <p>Die mitgelieferten Schach- und Go-Engines stehen unter der <a href="Zeitreise/stockfish-LICENSE.txt">GNU GPL Version 3</a>. Die Originalquellen erlauben für Stockfish und GNU Go auch spätere Versionen der GPL. Die Programme werden ohne Gewähr bereitgestellt.</p>
+        <p>Am 30. Dezember 2026 wurden die Hinweise zu den lokalen Worker-Dateien ergänzt. <a href="Zeitreise/ENGINE-BAU.txt">Bauanleitung und Änderungen</a> · <a href="Zeitreise/engine-build.cjs" download>Anpassungsskript</a> · <a href="Zeitreise/prepare-engines.cjs" download>Quellbau vorbereiten</a> · <a href="Zeitreise/SHA256SUMS.txt">Prüfsummen</a></p>
+      </details>
+      </section>
+      <script>
+        function showLicenses(){
+          if(location.hash!=='#lizenzen')return
+          const info=document.getElementById('lizenzen')
+          info.open=true
+          info.scrollIntoView()
+        }
+        window.addEventListener('hashchange',showLicenses)
+        window.addEventListener('load',showLicenses)
+        const spiel=document.getElementById('spiel')
+        window.addEventListener('message',e=>{
+          if(e.source!==spiel.contentWindow||e.origin!==(location.protocol==='file:'?'null':location.origin))return
+          const h=e.data?.zeitreiseHeight
+          if(Number.isInteger(h)&&h>200&&h<4000)spiel.style.height=h+'px'
+        })
+        window.addEventListener('keydown',e=>{
+          if(e.target!==document.body||e.ctrlKey||e.altKey||e.metaKey||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Enter'].includes(e.code))return
+          e.preventDefault()
+          spiel.contentWindow.focus()
+          spiel.contentWindow.postMessage({zeitreiseKey:e.code},location.protocol==='file:'?'*':location.origin)
+        })
+      </script>
+    </main>
+    <footer class="site-footer"><div class="wrap site-footer__inner"><p>&copy; <span data-current-year></span> Michael Büttner</p><div class="site-footer__links"><a href="impressum.html" title="Impressum der Website ansehen">Impressum</a><a href="datenschutz.html" title="Datenschutzhinweise der Website ansehen">Datenschutz</a></div></div></footer>
+  </body>
+</html>

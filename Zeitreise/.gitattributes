@@ -1,0 +1,5 @@
+stockfish-local.js -text
+go-engine.js -text
+chess.js -text
+*.tgz binary
+*.tar.gz binary
