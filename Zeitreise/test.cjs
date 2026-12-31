@@ -313,27 +313,44 @@ const assert=require('node:assert/strict')
  assert.equal(await page.textContent('h2'),'Der Wanderer')
  await page.locator('#pad button').last().tap()
  assert(await page.evaluate(()=>mode==='play'&&data.at===15&&document.documentElement.scrollWidth<=360))
- const jumps=[
-  [601,637,674,711,748],
-  [601,639,677,715,753,791],
-  [601,640,679,718,757,796,835],
-  [601,640,680,720,760,799,839,879],
-  [601,641,682,723,763,803,843,883,924]
- ]
- for(const [index,leaps] of jumps.entries()){
-  const result=await page.evaluate(({index,leaps})=>{
-   select(15,index+1);startRound()
-   for(let n=0;n<1500&&mode==='play';n++){
+ for(let l=1;l<=5;l++){
+  const result=await page.evaluate(l=>{
+   const wait=l===5?0:6
+   select(15,l);startRound()
+   let was=-1,delay=0
+   for(let n=0;n<1600&&!game.view;n++){
+    const {x,support:i,ledges,summit,y}=game.climb
     held.clear()
-    if(n>=340&&n<340+Math.ceil((465+(368+28*index)*.55-32-63)/2.7))held.add('r')
-    if(leaps.includes(n))tap.add('f')
-    if(leaps.some((frame,i)=>n>=frame&&n<frame+(i===0?19:Math.round((67+index*4)/2.7)))||n>leaps.at(-1)+43)held.add('r')
+    if(n<601){held.add('r');game.tick();continue}
+    if(i>=0&&was!==i){was=i;delay=wait}
+    const p=ledges[was+1],target=p?p.x+p.w/2:summit+10
+    if(y===354&&was!==-1)break
+    if((i>=0||y===354)&&delay--<=0){
+     if(target-x>101&&i>=0){
+      if(x<ledges[i].x+ledges[i].w-4)held.add('r')
+      game.tick();continue
+     }
+     tap.add('f')
+    }
+    if(Math.abs(x-target)>1.4)held.add(x<target?'r':'l')
     game.tick();tap.clear()
-    if(n%60===0)game.draw()
    }
+   held.clear()
+   if(!game.view)throw Error('Aufstieg '+l)
+   const view=game.view
+   game.draw()
+   const start=view.position
+   held.add('r')
+   for(let n=0;n<220;n++)game.tick()
+   held.clear();held.add('u')
+   for(let n=0;n<180;n++)game.tick()
+   held.clear();game.draw()
+   const [x,z,yaw]=view.position
+   if(mode!=='play'||yaw<2*Math.PI||z===start[1]||Math.hypot(x/6.2,z/4.7)>1.001||data.best[15]!==l)throw Error('Aussicht '+l)
+   tap.add('f');game.tick();tap.clear()
    return [mode,$('#status').textContent]
-  },{index,leaps})
-  assert.deepEqual(result,['won','Runde geschafft!'],'Wanderer '+(index+1))
+  },l)
+  assert.deepEqual(result,['won','Runde geschafft!'],'Wanderer '+l)
  }
  await page.click('#primary')
  assert.equal(await page.textContent('h2'),'Bauwelt')

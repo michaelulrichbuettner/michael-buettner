@@ -36,7 +36,7 @@ const tips=[
  'Baue früh Häuser für mehr Arbeitskräfte. Wechsle nach dem Bau der Mühle auf Korn.',
  'Gib die Richtung vor der Kreuzung ein. Halte den Turbo für lange Geraden bereit.',
  'Lenke schon am Kurveneingang gegen. Lass bei dichtem Verkehr kurz das Gas los.',
- 'Warte, bis der Wanderer ruht. Lass die Sprungtaste für kleine Abstände früh los.',
+ 'Warte, bis der Wanderer ruht. Lass für kurze Sprünge die Richtung früh los.',
  'Plane den Weg von beiden Fahnen aus. Diagonal benachbarte Würfel verbinden sich nicht.',
  'Freie Nachbarpunkte oben, unten, links und rechts halten eine Gruppe am Leben. Verbinde bedrohte Steine und umschließe freie Flächen.',
  'Im Hangar wechseln ← und → Flügel und Motor. Starte mit ↑ oder der Leertaste. Spare den Boost für gerade Abschnitte.',
@@ -99,9 +99,14 @@ function select(i,l=i===7?data.room||1:1){
  canvas.setAttribute('aria-label',chapters[i][1]+' · Spielfeld')
  canvas.setAttribute('aria-describedby','keys')
  $('canvas').style.cursor=game.point?'crosshair':'default'
+ setupPad(i,chapters[i][4])
+ show('ready')
+ if(old)morph(old,from,i)
+}
+function setupPad(i,controls){
  $('#pad').replaceChildren()
  $('#pad').classList.toggle('orders',!!game.command)
- for(const k of chapters[i][4]){
+ for(const k of controls){
   const b=document.createElement('button')
   if(game.command){
    b.textContent=k+' · '+game.orders[k-1]
@@ -114,7 +119,7 @@ function select(i,l=i===7?data.room||1:1){
   if(i===11&&k==='f')b.textContent='Zug'
   if(i===9&&k==='f')b.textContent='Block'
   if(i===13&&k==='f')b.textContent='Turbo'
-  if(i===15&&k==='f')b.textContent='Sprung'
+  if(i===15&&k==='f')b.textContent=game.view?'Fertig':'Sprung'
   if(i===17&&k==='f')b.textContent='Setzen'
   if(k==='x')b.textContent='Pass'
   if(i===18&&k==='f')b.textContent='Start / Boost'
@@ -125,8 +130,6 @@ function select(i,l=i===7?data.room||1:1){
   b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>{held.delete(k);b.classList.remove('active')}
   $('#pad').append(b)
  }
- show('ready')
- if(old)morph(old,from,i)
 }
 function pointAtField(e){
  if(!game.point||mode==='pause'||mode==='won'||!e.isPrimary)return
@@ -204,11 +207,12 @@ function show(m){
  if(m!=='won'&&i===1)$('p').textContent=goal.replace('{anzahl}',10+2*l)+(l>=3?' Goldene Schüsse zielen auf deine Position. Bleib in Bewegung!':'')
  if(m!=='won'&&i===2)$('p').textContent+=l<=2?' Dein Schild schützt bei der ersten Berührung für 1,5 Sekunden.':' Ab Stufe 3 fährst du ohne Schild.'
  if(m!=='won'&&i===4)$('p').textContent='Springe über die grantigen Blumen zum Leuchtfeuer. Türkise Pfeile markieren bewegliche Inseln.'+(l>=2?' Die Blumen strecken sich nach dir!':'')
- $('#keys').textContent=keys+(m==='play'||m==='pause'?' · Esc Pause / Weiter':'')
+ if(game.view&&m!=='won')$('#tip div').textContent='Ziehe den Blick nach unten, um den Rand der Plattform zu sehen. Du kannst nicht herunterfallen.'
+ $('#keys').textContent=(game.view?'← → Drehen · ↑ ↓ Gehen · Ziehen zum Umsehen · Leertaste Fertig':keys)+(m==='play'||m==='pause'?' · Esc Pause / Weiter':'')
  if(m==='ready'||m==='lost')$('#keys').textContent+=' · '+(m==='lost'?'Neustart':'Start')+' per Tastendruck oder oben das Jahr wechseln.'
  const actions={
  ready:[['Runde starten ▶',startRound]],
- play:[['Pause  Ⅱ',()=>show('pause')]],
+ play:[['Pause  Ⅱ',()=>show('pause')],game.view&&['Aussicht beenden',()=>finish(true)]],
  pause:[['Weiter ▶',()=>show('play')],[i===7?'Gegend neu starten':'Neu beginnen',()=>select(i,l)]],
  lost:[['Erneut versuchen',startRound]],
  won:[next?['Weiter zu '+next+' →',()=>select(i+1)]:['Zurück nach 1972',()=>select(0)],l<5&&['Schwerer · Stufe '+(l+1),()=>select(i,l+1)],i===7?['Von vorn',()=>select(i,1)]:['Noch einmal',()=>select(i,l)]]

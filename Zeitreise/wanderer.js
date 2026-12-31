@@ -13,17 +13,27 @@ games.push(function wanderer(level){
   g.addColorStop(0,'#acfbe1c4');g.addColorStop(1,'#30ffd300')
   ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)
  }
- const ground=354,steps=4+level,rise=222/steps,gap=63+level*4
+ const ground=354,steps=4+level,rise=222/steps,gap=[0,67,81,86,91,96][level]
+ const width=[0,58,46,39,33,27][level],swing=[0,0,0,10,17,25][level]
+ const margin=[0,5,4,3,2,1][level]
+ let support=-1,view=null,arrival=0
  const back=steps*gap,stop=340+level*28
- let t=0,x=63,y=ground,vy=0,standing=true,walk=0,grace=0,buffer=0,flock=0
+ let t=0,x=63,y=ground,vy=0,standing=true,walk=0,grace=0,buffer=0
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches
  const root=()=>465+Math.min(t,stop)*.55
  const rest=()=>clamp((t-stop)/105,0,1)
  const breathe=()=>Math.sin(t*.028)*2
  const body=()=>ground-222-(1-rest())*30+breathe()
- const terraces=()=>Array.from({length:steps},(_,i)=>({
-  x:root()+gap*i,y:body()+(steps-1-i)*rise-(1-rest())*(steps-i)*7,w:gap-6-level*3
- }))
+ function terraces(){
+  const wave=Math.max(0,t-stop-105)*[0,0,0,.033,.042,.053][level]
+  return Array.from({length:steps},(_,i)=>{
+   const phase=wave+i*2.35
+   const drift=level<4?Math.sin(phase):.72*Math.sin(phase)+.28*Math.sin(phase*1.73+i)
+   const amp=i===0?0:swing
+   return {x:root()+gap*i+amp*drift,y:body()+(steps-1-i)*rise-(1-rest())*(steps-i)*7+
+    amp*.46*Math.cos(phase*1.19),w:width}
+  })
+ }
  const end=()=>root()+back+144
  // Kurze, ausklingende Rauschimpulse. Keine weiterlaufende Tonschleife.
  function air(heavy){
@@ -38,13 +48,21 @@ games.push(function wanderer(level){
   const src=audio.createBufferSource();src.buffer=sound;src.connect(audio.destination);src.start()
  }
  function tick(){
-  t++
-  if(t%78===1)air(false)
-  if(t<stop&&t%52===0)air(true)
-  if(flock){
-   if(++flock>=205)finish(true)
+  if(view){
+   arrival++
+   view.tick()
+   if(arrival>30&&tap.has('f'))finish(true)
    return
   }
+  const before=terraces()
+  t++
+  const ledges=terraces()
+  if(support>=0){
+   x+=ledges[support].x-before[support].x
+   y=ledges[support].y
+  }
+  if(t%78===1)air(false)
+  if(t<stop&&t%52===0)air(true)
   const dir=axis()
   if(dir&&standing)walk+=.28
   if(tap.has('f')||tap.has('u'))buffer=7
@@ -56,15 +74,28 @@ games.push(function wanderer(level){
   else if(y>=ground&&standing&&x-dir*2.7<=root()+14)x=Math.min(x,root()+14)
   const old=y
   vy+=.34;y+=vy
-  const platforms=[...terraces(),{x:root()+back-19,y:body(),w:260}]
+  const platforms=[...ledges,{x:root()+back-19,y:body(),w:260}]
   standing=false
-  if(rest()===1&&vy>=0)for(const p of platforms){
-   if(x>=p.x-5&&x<=p.x+p.w+5&&old<=p.y+.6&&y>=p.y){
-    y=p.y;vy=0;standing=true;break
+  const previous=support
+  support=-1
+  if(rest()===1&&vy>=0)for(const [i,p] of platforms.entries()){
+   if(x>=p.x-margin&&x<=p.x+p.w+margin&&old<=(previous===i?p.y:before[i]?.y??p.y)+.65&&y>=p.y){
+    y=p.y;vy=0;standing=true
+    if(i===steps||i===steps-1&&x>=root()+back-19&&y<=body()+2){
+     view=summit(level)
+     data.best[15]=Math.max(level,data.best[15]);persist()
+     held.clear();tap.clear()
+     setupPad(15,'lrudf')
+     show('play')
+    }else support=i
+    break
    }
   }
-  if(y>=ground){y=ground;vy=0;standing=true}
-  if(x>=end()&&standing&&y<160)flock=1
+  if(y>=ground){
+   if(x>root()+24){x=root()-30;buffer=0}
+   y=ground;vy=0;standing=true
+  }
+
  }
  function polygon(color,...pts){
   ctx.fillStyle=color;ctx.beginPath()
@@ -183,13 +214,15 @@ games.push(function wanderer(level){
    line(u,6,u-4+Math.sin(t*.05+u)*2,-random()*12,.5+random(),j%3?'#ad933f':'#ffd370')
   }
   ctx.restore()
-  for(const p of terraces()){
+  const ledges=terraces()
+  for(const [i,p] of ledges.entries()){
    const u=p.x,v=p.y,w=p.w
-   polygon(tint(u,v,12,33,'#887450','#263943','#16232e'),[u,v],[u+w,v],[u+gap+7,v-rise+21],[u+gap+13,v+12],[u+25,v+32],[u+6,v+21])
+   const next=ledges[i+1]||{x:X,y:Y}
+   polygon(tint(u,v,12,33,'#887450','#263943','#16232e'),[u,v],[u+w,v],[next.x+7,next.y+21],[next.x+13,next.y+38],[u+25,v+32],[u+6,v+21])
    polygon('#786845',[u,v],[u+w,v],[u+w-6,v+10],[u+8,v+16])
    line(u,v,u+w,v,4,'#c6af5d')
    line(u+5,v+3,u+15,v+10,1,'#524537')
-   for(let j=0;j<7;j++)line(u+5*j,v,u+5*j-3,v-3-j%4,2,'#888844')
+   for(let j=0;j<w/5;j++)line(u+5*j,v,u+5*j-3,v-3-j%4,2,'#888844')
    for(let j=0;j<38;j++){
     const k=u+random()*w
     line(k,v,k+1-random()*3,v+6+random()*13,.7,'#19242d87')
@@ -197,10 +230,10 @@ games.push(function wanderer(level){
    }
    ellipse(u+12,v+7,2,2,'#aeffdf');light(u+12,v+7,10)
   }
-  for(let i=0;i<23;i++){
-   const age=Math.max(0,flock-i*1.5),q=X+140+i*4-age*(1+i%6*.34)
-   const v=Y-8-(i%3)*3-Math.sin(age*.023)*(25+i%8*8)-age*.28
-   const wing=age?5*Math.sin(i+age*.26):-2
+  if(level!==1)for(let i=0;i<23;i++){
+   const q=X+140+i*4
+   const v=Y-8-(i%3)*3
+   const wing=-2
    line(q-5,v-wing,q,v,1.5,'#302f30');line(q,v,q+6,v-wing,1.5,'#302f30')
   }
  }
@@ -220,19 +253,20 @@ games.push(function wanderer(level){
   ctx.restore()
  }
  function draw(){
-  const close=clamp((x-180)/450,0,1),flight=clamp(flock/180,0,1)
+  if(view&&(arrival>=30||still))return view.draw()
+  const close=clamp((x-180)/450,0,1)
   const startScale=505/(root()+back+350-63)
-  const zoom=startScale+(1.08-startScale)*close-(still?0:flight*.31)
-  const cam=x-(87+close*101+flight*110)/zoom
+  const zoom=startScale+(1.08-startScale)*close
+  const cam=x-(87+close*101)/zoom
   seed=733
   lake.horizon(cam,t)
   const floor=306+close*43
   ctx.save();ctx.translate(-cam*zoom,floor-ground*zoom);ctx.scale(zoom,zoom)
   giant();traveler();ctx.restore()
   lake.water(cam,t,floor)
+  if(view){ctx.save();ctx.globalAlpha=arrival/30;view.draw();ctx.restore()}
  }
- return {tick,draw,quiet:true}
+ return {tick,draw,quiet:true,get view(){return view},get climb(){return {x,y,support,steps,ledges:terraces(),summit:root()+back-19}},
+  get goal(){return view?view.goal:'Folge dem Wanderer. Wenn er ruht, springe über die hellen Kanten auf seinen Rücken. '+['','Die breiten Stufen bleiben ruhig.','Die Abstände sind größer und die Kanten schmaler.','Die Stufen schwingen. Lass dich mittragen.','Jede Kante bewegt sich in ihrem eigenen Rhythmus.','Warte, bis die schmalen Kanten einander entgegenkommen.'][level]},
+  dispose(){view?.dispose()}}
 })
-
-
-
